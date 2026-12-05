@@ -1,0 +1,4 @@
+supabase/functions/.env
+supabase/.branches/
+supabase/.temp/
+secrets.local.txt
