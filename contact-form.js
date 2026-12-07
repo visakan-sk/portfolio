@@ -25,12 +25,39 @@ if (
     fallbackMessage.hidden = true;
     statusMessage.textContent = "";
 
-    openButton.addEventListener("click", () => contactDialog.showModal());
-    closeButton.addEventListener("click", () => contactDialog.close());
+    let pageScrollX = 0;
+    let pageScrollY = 0;
+    const openDialog = () => {
+      pageScrollX = window.scrollX;
+      pageScrollY = window.scrollY;
+      document.documentElement.classList.add("dialog-open");
+      document.body.classList.add("dialog-open");
+      document.body.style.top = `-${pageScrollY}px`;
+      contactDialog.showModal();
+    };
+    const closeDialog = () => {
+      if (!contactDialog.open) return;
+
+      contactDialog.close();
+      document.documentElement.classList.remove("dialog-open");
+      document.body.classList.remove("dialog-open");
+      document.body.style.removeProperty("top");
+
+      const scrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(pageScrollX, pageScrollY);
+      document.documentElement.style.scrollBehavior = scrollBehavior;
+      openButton.focus();
+    };
+
+    openButton.addEventListener("click", openDialog);
+    closeButton.addEventListener("click", closeDialog);
     contactDialog.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") contactDialog.close();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeDialog();
+      }
     });
-    contactDialog.addEventListener("close", () => openButton.focus());
     const isPointInsideDialog = (clientX, clientY) => {
       const bounds = contactDialog.getBoundingClientRect();
       return clientX >= bounds.left &&
@@ -44,7 +71,7 @@ if (
         event.target === contactDialog &&
         !isPointInsideDialog(event.clientX, event.clientY)
       ) {
-        contactDialog.close();
+        closeDialog();
       }
     });
 
@@ -61,7 +88,7 @@ if (
           ? !isPointInsideDialog(point.clientX, point.clientY)
           : !(event.target instanceof Node && contactDialog.contains(event.target))
       ) {
-        contactDialog.close();
+        closeDialog();
       }
     };
 
