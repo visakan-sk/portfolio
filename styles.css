@@ -26,6 +26,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+html.dialog-open {
+  overflow: hidden;
+}
+
+body.dialog-open {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
 a {
   color: inherit;
 }
@@ -353,6 +365,8 @@ h3 {
   width: min(100% - 2rem, 560px);
   max-height: calc(100% - 2rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: clamp(1.25rem, 4vw, 2rem);
   border: 1px solid var(--line);
   background: var(--paper);
