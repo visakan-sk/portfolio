@@ -31,16 +31,42 @@ if (
       if (event.key === "Escape") contactDialog.close();
     });
     contactDialog.addEventListener("close", () => openButton.focus());
+    const isPointInsideDialog = (clientX, clientY) => {
+      const bounds = contactDialog.getBoundingClientRect();
+      return clientX >= bounds.left &&
+        clientX <= bounds.right &&
+        clientY >= bounds.top &&
+        clientY <= bounds.bottom;
+    };
+
     contactDialog.addEventListener("click", (event) => {
-      if (event.target === contactDialog) contactDialog.close();
+      if (
+        event.target === contactDialog &&
+        !isPointInsideDialog(event.clientX, event.clientY)
+      ) {
+        contactDialog.close();
+      }
     });
 
-    const closeOnScroll = () => {
-      if (contactDialog.open) contactDialog.close();
+    const closeOnOutsideGesture = (event) => {
+      if (!contactDialog.open) return;
+
+      const touch = event.changedTouches?.[0] ?? event.touches?.[0];
+      const point = touch ?? event;
+      const hasCoordinates =
+        Number.isFinite(point.clientX) && Number.isFinite(point.clientY);
+
+      if (
+        hasCoordinates
+          ? !isPointInsideDialog(point.clientX, point.clientY)
+          : !(event.target instanceof Node && contactDialog.contains(event.target))
+      ) {
+        contactDialog.close();
+      }
     };
-    document.addEventListener("wheel", closeOnScroll, { capture: true, passive: true });
-    document.addEventListener("touchmove", closeOnScroll, { capture: true, passive: true });
-    document.addEventListener("scroll", closeOnScroll, true);
+
+    document.addEventListener("wheel", closeOnOutsideGesture, { capture: true, passive: true });
+    document.addEventListener("touchmove", closeOnOutsideGesture, { capture: true, passive: true });
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
